@@ -1,0 +1,292 @@
+/* MAIN STYLES
+   Foundation handles the grid and components; this file handles the look.
+
+   Written for phones first. The media queries add to that:
+     40em (640px)  = tablet and up, Foundation "medium"
+     64em (1024px) = desktop, Foundation "large" */
+
+/* Font files are in the fonts folder, so they work offline */
+@font-face {
+  font-family: "Newsreader";                 /* headlines */
+  src: url("../fonts/newsreader.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk";          /* everything else */
+  src: url("../fonts/schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+/* COLORS: change one here and it changes everywhere it is used.
+   Check any new color for contrast: 4.5:1 for text, 3:1 for buttons and icons.
+   Two places keep their own colors: the slider's glow (rgb values, further down)
+   and the custom section (css/custom-section.css). */
+:root {
+  --night: #030a24;       /* darkest: slider and footer */
+  --ink: #0a1638;         /* text on white */
+  --navy: #072684;        /* buttons, links */
+  --sky: #abe2f4;         /* links on dark, when hovered */
+  --orange: #fa7305;      /* the one bright accent: current slide */
+  --soft: #f3f7f9;        /* light background behind the video */
+  --line: #ccd6e0;        /* thin borders */
+  --serif: "Newsreader", Georgia, serif;
+  --sans: "Schibsted Grotesk", Arial, sans-serif;
+}
+
+body { font-family: var(--sans); color: var(--ink); background: #fff; }
+
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.02em; color: inherit; }
+p { line-height: 1.6; }
+
+/* The ring shown around whatever a keyboard user has reached */
+:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+
+.grid-container { max-width: 80rem; padding-right: 1.25rem; padding-left: 1.25rem; }
+
+/* Buttons: this restyles Foundation's .button everywhere on the page */
+.button {
+  margin: 0;
+  padding: 0.85rem 1.5rem;
+  border-radius: 100px;
+  background: var(--navy);
+  font-family: var(--sans);
+  font-weight: 600;
+}
+.button:hover, .button:focus { background: var(--ink); }
+
+/* ---------- Slider ---------- */
+
+.hero { margin: 0; background: var(--night); color: #fff; }
+
+/* The light: soft circles of color in the corner, over the dark blue */
+.hero .orbit-wrapper {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(60rem 34rem at 88% 108%, rgb(171 226 244 / 0.75), transparent 62%),
+    radial-gradient(70rem 46rem at 78% 112%, rgb(93 159 150 / 0.95), transparent 68%),
+    radial-gradient(80rem 60rem at 70% 100%, rgb(7 38 132 / 0.95), transparent 72%),
+    var(--night);
+}
+
+/* Phones: a smaller glow, so the slide markers stay on dark blue */
+@media (max-width: 39.99em) {
+  .hero .orbit-wrapper {
+    background:
+      radial-gradient(20rem 14rem at 100% 55%, rgb(93 159 150 / 0.7), transparent 70%),
+      radial-gradient(34rem 26rem at 80% 60%, rgb(7 38 132 / 0.95), transparent 75%),
+      var(--night);
+  }
+}
+
+.hero :focus-visible { outline-color: #fff; }
+
+.masthead {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: 1.5rem;
+}
+
+.brand { margin: 0; font-size: 1.5rem; font-weight: 500; }
+.masthead a { margin-left: 2rem; color: #fff; font-size: 0.9375rem; }
+.masthead a:hover { color: var(--sky); }
+
+.hero-inner { position: relative; margin: 0 auto; height: 40rem; padding-top: 6.5rem; }
+.hero .orbit-figure { margin: 0 auto; }
+
+/* Foundation puts captions on a dark strip; here the caption is the headline.
+   pointer-events: none lets a swipe that starts on the words still move the card. */
+.hero .hero-copy {
+  position: relative;
+  z-index: 2;
+  bottom: auto;
+  max-width: 36rem;
+  padding: 0;
+  background: none;
+  color: #fff;
+  pointer-events: none;
+}
+
+.hero-copy h2 { margin: 0 0 1rem; font-size: 2.75rem; line-height: 1; text-wrap: balance; }
+.hero-copy p { max-width: 25rem; margin: 0; font-size: 1.0625rem; color: #d9e6f2; }
+
+.is-active .hero-copy { animation: copy-in 0.7s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes copy-in { from { opacity: 0; transform: translateY(1.25rem); } }
+
+/* Slide pictures: only seen when the browser cannot show 3D */
+.hero-image {
+  position: absolute;
+  right: 0;
+  bottom: 3rem;
+  left: 0;
+  width: 100%;
+  height: 20rem;
+  object-fit: contain;
+}
+.has-3d .hero-image { display: none; }
+
+.stage { position: absolute; z-index: 1; inset: 0; display: none; }
+.has-3d .stage { display: block; }
+.stage canvas,
+.stage spline-viewer {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;        /* sideways swipes change the slide, up and down still scrolls */
+}
+
+.hero-controls { position: absolute; z-index: 3; right: 0; bottom: 1.5rem; left: 0; pointer-events: none; }
+.hero-controls-inner { display: flex; align-items: center; gap: 0.625rem; }
+.hero-controls button { pointer-events: auto; cursor: pointer; }
+
+/* Foundation floats the arrows over the slide; here they sit in a row */
+.hero .orbit-previous,
+.hero .orbit-next,
+.hero .pause {
+  position: static;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  transform: none;
+  border: 1px solid rgb(255 255 255 / 0.65);
+  border-radius: 50%;
+  background: rgb(3 10 36 / 0.7);
+  color: #fff;
+  font-size: 0.9375rem;
+  line-height: 1;
+}
+.hero .orbit-previous:hover,
+.hero .orbit-next:hover,
+.hero .pause:hover { background: #fff; color: var(--night); }
+.hero .pause { margin-left: auto; }
+
+/* Slide markers, drawn as short lines. The clear border makes a bigger target to tap.
+   The current one is wider as well as orange, so it does not rely on color alone */
+.hero .orbit-bullets { display: flex; margin: 0 0 0 0.5rem; }
+.hero .orbit-bullets button {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0;
+  border: solid transparent;
+  border-width: 0.8rem 0.2rem;
+  border-radius: 0;
+  background: #8fa3c4;
+  background-clip: padding-box;
+  transition: width 0.3s;
+}
+.hero .orbit-bullets button:hover { background-color: #fff; }
+.hero .orbit-bullets button.is-active { width: 3.25rem; background-color: var(--orange); }
+
+/* ---------- Description (added by jQuery in app.js) ---------- */
+
+.intro { padding: 4.5rem 0 3.5rem; }
+.intro p { max-width: 54rem; margin: 0; font-family: var(--serif); font-size: 1.75rem; line-height: 1.25; letter-spacing: -0.015em; text-wrap: pretty; }
+
+/* ---------- Services ---------- */
+
+.services { padding-bottom: 4.5rem; }
+.service { display: flex; align-items: center; gap: 1.25rem; padding: 1.25rem 0; border-top: 1px solid var(--line); }
+.service-icon { width: 2.25rem; color: #000; font-size: 1.625rem; text-align: center; }
+.service h3 { margin: 0; font-size: 1.5rem; }
+.service p { margin: 0.5rem 0 0; color: #42506b; }
+
+/* ---------- Video + steps ---------- */
+
+.steps { padding: 4.5rem 0; background: var(--soft); }
+.steps h2 { margin: 0 0 2rem; font-size: 2.5rem; line-height: 1; }
+
+.video { margin-bottom: 2rem; border-radius: 1rem; background: var(--night); }
+.video iframe { border: 0; }
+
+.accordion { margin: 0; background: none; }
+
+/* The long selectors are needed to beat Foundation's own rules */
+.accordion-title,
+.accordion-item:first-child > .accordion-title,
+.accordion-item:last-child:not(.is-active) > .accordion-title {
+  padding: 1.15rem 2.5rem 1.15rem 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.375rem;
+  letter-spacing: -0.015em;
+}
+.accordion-title:hover, .accordion-title:focus { background: none; color: var(--navy); }
+.accordion-title::before { right: 0.25rem; font-family: var(--sans); font-size: 1.375rem; }   /* + and - */
+.accordion-item { border-top: 1px solid var(--line); }
+.accordion-item:last-child { border-bottom: 1px solid var(--line); }
+
+.accordion-content,
+.accordion-item:last-child > .accordion-content:last-child { padding: 0 0 1.5rem; border: 0; background: none; color: #42506b; }
+.accordion-content p { margin: 0 0 1rem; }
+
+/* ---------- Footer + disclaimer ---------- */
+
+.footer { padding: 3rem 1.25rem; background: var(--night); color: #c3d0e6; text-align: center; }
+.footer p { margin: 0.75rem 0 0; font-size: 0.875rem; }
+.footer :focus-visible { outline-color: #fff; }
+.disclaimer-link { display: inline-block; padding: 0.5rem; color: #fff; text-decoration: underline; text-underline-offset: 0.25em; }
+.disclaimer-link:hover { color: var(--sky); }
+
+.reveal { padding: 2.25rem; border: 0; }
+.reveal h2 { padding-right: 2rem; font-size: 2rem; }
+@media (min-width: 40em) { .reveal { border-radius: 1rem; } }
+
+/* ---------- Tablet and up ---------- */
+
+@media (min-width: 40em) {
+  .hero-inner { height: 38rem; padding-top: 10rem; }
+  .hero .hero-copy { width: 52%; }
+  .hero-copy h2 { font-size: 3.5rem; }
+  .hero-image { top: 6rem; right: 1.25rem; bottom: auto; left: auto; width: 46%; height: 26rem; }
+
+  .intro { padding: 7rem 0 5rem; }
+  .intro p { font-size: 2.5rem; line-height: 1.15; }
+
+  .services { padding-bottom: 7rem; }
+  .service { display: block; padding: 1.75rem 0; }
+  .service-icon { margin-bottom: 1.25rem; text-align: left; }
+
+  .steps { padding: 6rem 0; }
+  .steps h2 { margin-bottom: 3rem; font-size: 3.25rem; }
+  .video { margin-bottom: 0; }
+
+  /* An open step stretches the list to the height of the video */
+  .steps .cell:last-child { display: flex; }
+  .steps .accordion { display: flex; flex-direction: column; align-self: flex-start; width: 100%; }
+  .steps .accordion:has(.is-active) { align-self: stretch; }
+  .steps .accordion-item.is-active { flex: 1 0 auto; }
+}
+
+/* Tablet only: services 3 and 4 put the icon on the left */
+@media (min-width: 40em) and (max-width: 63.99875em) {
+  .service-wide { display: flex; align-items: flex-start; gap: 2rem; }
+}
+
+/* ---------- Desktop ---------- */
+
+@media (min-width: 64em) {
+  .grid-container { padding-right: 2.5rem; padding-left: 2.5rem; }
+  .hero-inner { height: 46rem; padding-top: 14rem; }
+  .hero .hero-copy { width: 46%; }
+  .hero-copy h2 { font-size: 5.25rem; line-height: 0.95; }
+  .hero-copy p { font-size: 1.25rem; }
+  .hero-image { width: 50%; height: 34rem; }
+  .intro p { font-size: 3rem; }
+}
+
+/* For visitors who have asked their device for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .is-active .hero-copy { animation: none; }
+}
