@@ -290,3 +290,15 @@ p { line-height: 1.6; }
 @media (prefers-reduced-motion: reduce) {
   .is-active .hero-copy { animation: none; }
 }
+
+/* ---------- Center the description and services ---------- */
+
+.intro p { margin: 0 auto; text-align: center; text-wrap: balance; }
+
+.service { flex-direction: column; gap: 0.5rem; text-align: center; }
+.service-icon { text-align: center; }
+
+/* Tablet: services 3 and 4 keep the icon on the left, as in the wireframe */
+@media (min-width: 40em) and (max-width: 63.99875em) {
+  .service-wide { flex-direction: row; gap: 2rem; text-align: left; }
+}
